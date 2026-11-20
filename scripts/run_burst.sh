@@ -14,7 +14,7 @@
 #
 set -o nounset
 
-SLOT="${1:?slot label, one of 1000 1300 1700}"
+SLOT="${1:?slot label, one of 1000 1200 1400}"
 DURATION="${2:?burst duration in seconds}"
 
 ROOT="${HYDRO_ROOT:-/home/bakerlab/hydro_edge}"
@@ -34,7 +34,7 @@ try:
 except Exception:
     # No snapshot means fetch_plan never ran or the station rebooted since.
     # The standard schedule is the safe reading, not silence.
-    print("RUN default none" if slot in ("1000", "1700") else "SKIP default")
+    print("RUN default none" if slot in ("1000", "1400") else "SKIP default")
     sys.exit(0)
 if slot in slots:
     print(f"RUN {src} {exp if exp else 'none'}")

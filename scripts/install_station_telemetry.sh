@@ -159,7 +159,7 @@ import json, sys, os, datetime
 
 src, dst, today = sys.argv[1], sys.argv[2], sys.argv[3]
 
-SLOTS = {0: [], 1: ["1000"], 2: ["1000", "1700"], 3: ["1000", "1300", "1700"]}
+SLOTS = {0: [], 1: ["1000"], 2: ["1000", "1400"], 3: ["1000", "1200", "1400"]}
 DEFAULT = {"source": "default", "date": today, "bursts": 2,
            "slots": SLOTS[2], "exposure_us": None,
            "reason": "standard schedule"}
@@ -229,7 +229,7 @@ cat > scripts/run_burst.sh <<'HYDRO_EOF'
 #
 set -o nounset
 
-SLOT="${1:?slot label, one of 1000 1300 1700}"
+SLOT="${1:?slot label, one of 1000 1200 1400}"
 DURATION="${2:?burst duration in seconds}"
 
 ROOT="${HYDRO_ROOT:-/home/bakerlab/hydro_edge}"
@@ -249,7 +249,7 @@ try:
 except Exception:
     # No snapshot means fetch_plan never ran or the station rebooted since.
     # The standard schedule is the safe reading, not silence.
-    print("RUN default none" if slot in ("1000", "1700") else "SKIP default")
+    print("RUN default none" if slot in ("1000", "1400") else "SKIP default")
     sys.exit(0)
 if slot in slots:
     print(f"RUN {src} {exp if exp else 'none'}")
@@ -707,7 +707,7 @@ HYDRO_EOF
 # Retarget the three calendar timers at the wrapper. hydro-burst@.service is
 # left untouched: it remains what GATE S validated and what the gates, the
 # soak and every manual run still use.
-for slot in 1000 1300 1700; do
+for slot in 1000 1200 1400; do
     f="deploy/systemd/hydro-burst-${slot}.timer"
     [ -f "$f" ] || { echo "[INSTALL] WARNING ${f} absent, skipped."; continue; }
     sed -i "s|^Unit=hydro-burst@2400\.service$|Unit=hydro-slot@${slot}.service|" "$f"
@@ -970,7 +970,7 @@ changed by hand, and the button on the status page opens this file directly.
 | Field | What it does |
 | --- | --- |
 | `date` | Today's date, Pacific time. The plan is ignored unless this matches, so a plan nobody updated expires on its own. |
-| `bursts` | How many 40-minute bursts to acquire: 0, 1, 2 or 3. One is 10:00; two is 10:00 and 17:00; three is 10:00, 13:00 and 17:00. |
+| `bursts` | How many 40-minute bursts to acquire: 0, 1, 2 or 3. One is 10:00; two is 10:00 and 14:00; three is 10:00, 12:00 and 14:00. |
 | `exposure_us` | Optional. Exposure in microseconds, between 100 and 20000. Leave it out to keep the station's own setting. |
 | `note` | Optional free text. It is copied into the archive beside the frames. |
 
@@ -979,7 +979,7 @@ station reads the plan at 09:50 and does not look again, so a burst already
 under way is never altered by a late edit.
 
 If any field is missing, out of range or the file will not parse, the station
-acquires two bursts at 10:00 and 17:00 rather than nothing at all. The reason
+acquires two bursts at 10:00 and 14:00 rather than nothing at all. The reason
 it fell back is shown on the status page.
 
 ## What the station writes here

@@ -55,7 +55,7 @@ import json, sys, os, datetime
 
 src, dst, today, committed, template = sys.argv[1:6]
 
-SLOTS = {0: [], 1: ["1000"], 2: ["1000", "1700"], 3: ["1000", "1300", "1700"]}
+SLOTS = {0: [], 1: ["1000"], 2: ["1000", "1400"], 3: ["1000", "1200", "1400"]}
 DEFAULT = {"source": "default", "date": today, "bursts": 2,
            "slots": SLOTS[2], "exposure_us": None,
            "reason": "standard schedule"}
@@ -117,7 +117,7 @@ except Exception as exc:
 
 # A file identical to the template is not a plan of two bursts; it is the
 # absence of a plan. The distinction is invisible in the schedule, both giving
-# 10:00 and 17:00, and visible on the page, which would otherwise announce a
+# 10:00 and 14:00, and visible on the page, which would otherwise announce a
 # plan nobody chose.
 if is_blank(raw):
     DEFAULT["reason"] = "no plan set for today"; emit(DEFAULT)
