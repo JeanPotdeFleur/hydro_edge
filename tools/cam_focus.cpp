@@ -100,6 +100,7 @@ struct FocusConfig
     int         jpeg_quality  = 85;
     size_t      history       = 120;             // 60 s at 2 Hz
     size_t      median_window = 5;
+    bool        clean         = false;           // --clean: no box, no overlay
 };
 
 static void printUsage(const char* argv0)
@@ -133,7 +134,10 @@ static void printUsage(const char* argv0)
         << "                        magnitude, then read it off and lock it.\n"
         << "  --rate <Hz>           Free-run frame rate (default: 2).\n"
         << "  --preview-width <px>  Preview width (default: 1330).\n"
-        << "  --help                This message.\n\n"
+        << "  --clean               Write the image only: no measurement box, text, bar\n"
+        << "                        or sparkline. For the public status page; the\n"
+        << "                        statistics are still computed and printed.\n"
+        << "  --help               This message.\n\n"
         << "Live commands on stdin, one per line:\n"
         << "  e <us>   set exposure        g <dB>  set gain      (applied to both)\n"
         << "  a        automatic exposure  m       manual, keep current values\n"
@@ -174,6 +178,7 @@ static bool parseArgs(int argc, char** argv, FocusConfig& cfg, bool& help)
         else if (a == "--exposure-us")   { if (!need(i,"--exposure-us")) return false; cfg.exposure_us = std::atof(argv[++i]); }
         else if (a == "--gain-db")       { if (!need(i,"--gain-db")) return false; cfg.gain_db = std::atof(argv[++i]); }
         else if (a == "--exposure-auto") { cfg.exposure_auto = true; }
+        else if (a == "--clean")         { cfg.clean = true; }
         else if (a == "--rate")          { if (!need(i,"--rate")) return false; cfg.rate_hz = std::atof(argv[++i]); }
         else if (a == "--preview-width") { if (!need(i,"--preview-width")) return false; cfg.preview_width = std::atoi(argv[++i]); }
         else if (a == "--roi")
@@ -824,18 +829,22 @@ int main(int argc, char** argv)
 
                     const double sx = static_cast<double>(view.cols) / iw;
                     const double sy = static_cast<double>(view.rows) / ih;
-                    cv::rectangle(view,
-                                  cv::Rect(static_cast<int>(cs.roi.x * sx),
-                                           static_cast<int>(cs.roi.y * sy),
-                                           static_cast<int>(cs.roi.width * sx),
-                                           static_cast<int>(cs.roi.height * sy)),
-                                  cv::Scalar(0, 255, 255), 2);
+                    if (!cfg.clean)
+                        cv::rectangle(view,
+                                      cv::Rect(static_cast<int>(cs.roi.x * sx),
+                                               static_cast<int>(cs.roi.y * sy),
+                                               static_cast<int>(cs.roi.width * sx),
+                                               static_cast<int>(cs.roi.height * sy)),
+                                      cv::Scalar(0, 255, 255), 2);
 
                     cs.proc_ms = std::chrono::duration<double, std::milli>(
                                      std::chrono::steady_clock::now() - t0).count();
 
-                    drawOverlay(view, cs.st, cs.median, cs.peak, cs.hist, cs.exposure_us,
-                                cs.gain_db, cs.serial, cs.auto_exp, cs.proc_ms);
+                    // --clean (the morning status image only) skips the drawing;
+                    // the aim tool never passes it and keeps the full overlay.
+                    if (!cfg.clean)
+                        drawOverlay(view, cs.st, cs.median, cs.peak, cs.hist, cs.exposure_us,
+                                    cs.gain_db, cs.serial, cs.auto_exp, cs.proc_ms);
                     cs.panel = view;
                     ++cs.frames;
 

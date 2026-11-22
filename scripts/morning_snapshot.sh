@@ -50,10 +50,12 @@ log "capturing for ${RUN_S} s under automatic exposure, preview width ${WIDTH}."
 # cam_focus requires --serial, and takes it once per camera. Binding by serial
 # rather than by enumeration order is the same discipline the acquisition
 # binary follows: the order the SDK reports is not contractual.
+# --clean: the published image carries no overlay text; the figures parsed
+# below still come from cam_focus's log, which --clean does not change.
 timeout --signal=INT "$RUN_S" \
     "${ROOT}/build/cam_focus" \
     --serial "${HYDRO_CAM0}" --serial "${HYDRO_CAM1}" \
-    --exposure-auto --out "$IMG" \
+    --clean --exposure-auto --out "$IMG" \
     --preview-width "$WIDTH" --rate 2 > "$LOG" 2>&1
 rc=$?
 
