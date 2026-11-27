@@ -426,6 +426,10 @@ bursts = []
 for v in vaults:
     if not os.path.isdir(v):
         continue
+    # Cap per volume, not in total: bursts alternate between volumes, so a
+    # shared cap filled by the first volume would hide all but one burst on
+    # the second.
+    n = 0
     for name in sorted(os.listdir(v), reverse=True):
         d = os.path.join(v, name)
         if not (re.match(r"^20\d\d-", name) and os.path.isdir(d)):
@@ -446,7 +450,8 @@ for v in vaults:
             "mbps": s.get("mean_write_MBps"),
             "ended_utc": s.get("ended_utc"),
         })
-        if len(bursts) >= 24:
+        n += 1
+        if n >= 24:
             break
 bursts.sort(key=lambda b: b.get("ended_utc") or "", reverse=True)
 bursts = bursts[:6]
