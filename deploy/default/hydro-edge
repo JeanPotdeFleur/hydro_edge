@@ -22,9 +22,14 @@
 HYDRO_OUTPUT=/mnt/vault
 HYDRO_CAM0=24260192
 HYDRO_CAM1=24260193
-HYDRO_EXPOSURE_US=6000
+HYDRO_EXPOSURE_US=4000
 HYDRO_TRIGGER=line2
 HYDRO_GAIN_DB=0
+
+# Set to 0 only while the station has no network and therefore no disciplined
+# clock. Bursts then run with timestamps from a free-running clock, which the
+# manifest records. Restore to 1 as soon as the network is back.
+HYDRO_REQUIRE_CLOCK_SYNC=1
 
 # Second volume, offered to the burst wrapper. It picks whichever of the two
 # has more room, which is how the pair reaches fifty days at two bursts a day
