@@ -194,6 +194,9 @@ fetch("status.json" + q).then(r => r.json()).then(s => {
   row(ds, "Die temperature", st.soc_temp_c !== null ? st.soc_temp_c + " \u00b0C" : null);
   row(ds, "Clock disciplined", st.clock_synchronised ? "yes" : "no");
   row(ds, "Timepulse advancing", st.pps_pulsing ? "yes" : "no");
+  row(ds, "Network address", st.ip_address
+      ? st.ip_address + (st.ip_interface ? " (" + st.ip_interface + ")" : "")
+      : null);
   row(ds, "Journal anomalies, 24 h", s.journal_anomalies_24h);
 
   const tb = document.getElementById("bursts");

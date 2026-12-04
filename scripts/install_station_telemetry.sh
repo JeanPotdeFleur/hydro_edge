@@ -411,6 +411,16 @@ time.sleep(1.2)
 c1 = run("cat /sys/class/pps/pps0/assert")
 station["pps_pulsing"] = bool(c0 and c1 and c0 != c1)
 
+# The campus address is leased, and a long outage hands the station a new one.
+# Reporting it here means the first push after a power cut says where to SSH,
+# without anyone visiting with a cable. The interface is whichever one carries
+# the default route, so a renamed Wi-Fi adapter does not break it.
+route = run("ip -4 route get 1.1.1.1").split()
+station["ip_address"] = (route[route.index("src") + 1]
+                         if "src" in route[:-1] else None)
+station["ip_interface"] = (route[route.index("dev") + 1]
+                           if "dev" in route[:-1] else None)
+
 # ---- storage -------------------------------------------------------------
 storage = []
 for v in vaults:
@@ -917,6 +927,9 @@ fetch("status.json" + q).then(r => r.json()).then(s => {
   row(ds, "Die temperature", st.soc_temp_c !== null ? st.soc_temp_c + " \u00b0C" : null);
   row(ds, "Clock disciplined", st.clock_synchronised ? "yes" : "no");
   row(ds, "Timepulse advancing", st.pps_pulsing ? "yes" : "no");
+  row(ds, "Network address", st.ip_address
+      ? st.ip_address + (st.ip_interface ? " (" + st.ip_interface + ")" : "")
+      : null);
   row(ds, "Journal anomalies, 24 h", s.journal_anomalies_24h);
 
   const tb = document.getElementById("bursts");

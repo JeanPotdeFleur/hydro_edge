@@ -80,6 +80,16 @@ time.sleep(1.2)
 c1 = run("cat /sys/class/pps/pps0/assert")
 station["pps_pulsing"] = bool(c0 and c1 and c0 != c1)
 
+# The campus address is leased, and a long outage hands the station a new one.
+# Reporting it here means the first push after a power cut says where to SSH,
+# without anyone visiting with a cable. The interface is whichever one carries
+# the default route, so a renamed Wi-Fi adapter does not break it.
+route = run("ip -4 route get 1.1.1.1").split()
+station["ip_address"] = (route[route.index("src") + 1]
+                         if "src" in route[:-1] else None)
+station["ip_interface"] = (route[route.index("dev") + 1]
+                           if "dev" in route[:-1] else None)
+
 # ---- storage -------------------------------------------------------------
 storage = []
 for v in vaults:
