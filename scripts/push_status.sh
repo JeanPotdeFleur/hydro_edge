@@ -238,6 +238,14 @@ publish() {
     else
         log "no morning image to publish; status only."
     fi
+    # The exposure bracket: replaced wholesale, so a day without one does not
+    # leave yesterday's images on the page.
+    rm -f "${SITE}"/bracket_*.jpg
+    for b in /dev/shm/hydro_bracket_*.jpg; do
+        [ -s "$b" ] || continue
+        us="${b##*/hydro_bracket_}"; us="${us%.jpg}"
+        cp -f "$b" "${SITE}/bracket_${us}.jpg" || return 1
+    done
     git -C "$SITE" add -A
     if git -C "$SITE" diff --cached --quiet; then
         log "nothing changed since the last push."

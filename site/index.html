@@ -110,6 +110,14 @@
   <h2>Metered this morning</h2>
   <dl id="metered"></dl>
 
+  <section id="bracketbox" hidden>
+    <h2>Exposure bracket this morning</h2>
+    <p class="sub" style="margin:0 0 1rem">The same scene at fixed exposures,
+    gain 0, captured just after the metered image. Use it to choose
+    <span class="num">exposure_us</span> for today's plan.</p>
+    <div id="bracket"></div>
+  </section>
+
   <h2>Station</h2>
   <dl id="station"></dl>
 
@@ -187,6 +195,30 @@ fetch("status.json" + q).then(r => r.json()).then(s => {
   row(dm, "Saturated pixels", r.sat_pct !== undefined ? r.sat_pct + " %" : null);
   row(dm, "Median level", r.p50 !== undefined ? r.p50 + " DN" : null);
   row(dm, "Brightest", r.pmax !== undefined ? r.pmax + " DN" : null);
+
+  const br = Array.isArray(m.bracket) ? m.bracket : [];
+  if (br.length) {
+    const bx = document.getElementById("bracket");
+    br.forEach(b => {
+      const fig = document.createElement("figure");
+      fig.style.cssText = "margin:0 0 1.4rem;background:var(--slate);border:1px solid var(--line)";
+      const im = document.createElement("img");
+      im.src = b.image + q;
+      im.alt = "Station view at " + b.exposure_us + " microseconds";
+      im.loading = "lazy";
+      im.style.cssText = "display:block;width:100%;height:auto";
+      im.onerror = () => fig.remove();
+      const cap = document.createElement("figcaption");
+      cap.style.cssText = "padding:.5rem .8rem;font-size:.9rem";
+      const cams = (b.cameras || []).map((c, i) =>
+        `cam${i}: ${c.sat_pct} % saturated, median ${c.p50} DN`).join(" · ");
+      cap.innerHTML = `<b class="num">${b.exposure_us} µs</b>`
+        + (cams ? ` <span style="color:var(--kelp)">— ${cams}</span>` : "");
+      fig.append(im, cap);
+      bx.append(fig);
+    });
+    document.getElementById("bracketbox").hidden = false;
+  }
 
   const st = s.station || {}, ds = document.getElementById("station");
   (s.storage || []).forEach(v =>
